@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Óptico: Capítulo 1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #0aff0a;
+            --neon-red: #ff003c;
+            --bg-dark: #050510;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(188, 19, 254, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 20%);
+        }
+
+        /* Grid de fondo animado */
+        .cyber-grid {
+            position: absolute;
+            width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        @keyframes gridMove { 0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); } 100% { transform: perspective(500px) rotateX(60deg) translateY(50px) translateZ(-200px); } }
+
+        /* Contenedor Principal */
+        .game-container {
+            width: 90%; max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decoraciones de Esquina */
+        .corner { position: absolute; width: 20px; height: 20px; border: 2px solid var(--neon-blue); transition: 0.3s; }
+        .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+        .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+        .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+        .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+        /* Pantallas */
+        .screen { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.5s; }
+        .screen.active { display: flex; }
+
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 3rem; margin-bottom: 10px; text-shadow: 0 0 10px var(--neon-blue); background: linear-gradient(to right, white, var(--neon-blue)); -webkit-background-clip: text; color: transparent; }
+        h2 { font-family: 'Orbitron', sans-serif; color: var(--neon-blue); margin-bottom: 20px; }
+
+        /* Botones */
+        .btn-start {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .btn-start:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 30px var(--neon-blue); }
+
+        /* Preguntas */
+        .question-text { font-size: 1.4rem; margin-bottom: 30px; line-height: 1.4; }
+        
+        .options-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%;
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--neon-purple); }
+        .option-btn.correct { background: rgba(10, 255, 10, 0.2); border-color: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
+        .option-btn.wrong { background: rgba(255, 0, 60, 0.2); border-color: var(--neon-red); opacity: 0.6; }
+
+        /* Barra de Progreso */
+        .progress-container { width: 100%; height: 6px; background: rgba(255,255,255,0.1); margin-bottom: 30px; border-radius: 3px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue)); transition: width 0.5s; }
+
+        /* Feedback */
+        .feedback-box {
+            margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(0,0,0,0.5); border-left: 4px solid; display: none; text-align: left; width: 100%;
+        }
+        .feedback-box.correct { border-color: var(--neon-green); }
+        .feedback-box.wrong { border-color: var(--neon-red); }
+
+        /* Next Button */
+        .btn-next {
+            background: var(--neon-purple); color: white; border: none; padding: 10px 30px; border-radius: 25px; font-weight: bold; margin-top: 20px; cursor: pointer; display: none;
+        }
+        .btn-next:hover { background: #d946ef; box-shadow: 0 0 15px var(--neon-purple); }
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cyber-grid"></div>
+
+<div class="game-container">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <!-- PANTALLA INICIO -->
+    <div class="screen active" id="start-screen">
+        <i class="fa-solid fa-atom" style="font-size: 4rem; color: var(--neon-blue); margin-bottom: 20px;"></i>
+        <h1>DESAFÍO ÓPTICO</h1>
+        <p style="font-size: 1.2rem; opacity: 0.8;">Capítulo 1: Fundamentos de la Luz</p>
+        <div style="margin: 30px 0; display: flex; gap: 20px; justify-content: center;">
+            <div><i class="fa-solid fa-question-circle"></i> 10 Preguntas</div>
+            <div><i class="fa-solid fa-trophy"></i> 100 Puntos</div>
+        </div>
+        <button class="btn-start" onclick="startGame()">INICIAR MISIÓN</button>
+    </div>
+
+    <!-- PANTALLA JUEGO -->
+    <div class="screen" id="game-screen">
+        <div style="width: 100%; display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'Orbitron'; font-size: 0.9rem; color: var(--neon-blue);">
+            <span id="q-counter">Pregunta 1/10</span>
+            <span id="score-display">Score: 0</span>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+        
+        <div class="question-text" id="question">Cargando pregunta...</div>
+        
+        <div class="options-grid" id="options">
+            <!-- Opciones inyectadas por JS -->
+        </div>
+
+        <div class="feedback-box" id="feedback">
+            <strong id="feedback-title"></strong> <span id="feedback-text"></span>
+        </div>
+
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()">SIGUIENTE <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div class="screen" id="end-screen">
+        <h1 id="final-title">Misión Cumplida</h1>
+        <div style="font-size: 6rem; font-weight: bold; color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue);" id="final-score">0</div>
+        <p style="font-size: 1.5rem;">PUNTOS TOTALES</p>
+        <p id="final-msg" style="color: #cbd5e1; margin-top: 20px; font-size: 1.1rem;">...</p>
+        <button class="btn-start" style="font-size: 1rem; padding: 10px 30px; margin-top: 30px;" onclick="location.reload()">REINTENTAR</button>
+    </div>
+</div>
+
+<script>
+    // BANCO DE PREGUNTAS (EXTRAIDO DE TU LISTA)
+    const questions = [
+        {
+            q: "¿Condición fundamental de índices ($n_1$ Núcleo, $n_2$ Revestimiento) para la Reflexión Interna Total?",
+            options: ["$n_1 > n_2$", "$n_1 < n_2$", "$n_1 = n_2$", "$n_1 \\approx 0$"],
+            correct: 0,
+            hint: "El núcleo debe ser ópticamente más denso para atrapar la luz."
+        },
+        {
+            q: "La ley física que describe el cambio de dirección de la luz (refracción) es la Ley de _______.",
+            options: ["Ohm", "Snell", "Faraday", "Fresnel"],
+            correct: 1,
+            hint: "Relaciona los senos de los ángulos de incidencia y refracción."
+        },
+        {
+            q: "¿Qué parámetro adimensional define la capacidad de la fibra para captar luz?",
+            options: ["Atenuación", "Dispersión", "Apertura Numérica (NA)", "Ancho de Banda"],
+            correct: 2,
+            hint: "Relacionado con el cono de aceptación."
+        },
+        {
+            q: "Fenómeno que causa el ensanchamiento de los pulsos de luz limitando la velocidad:",
+            options: ["Refracción", "Absorción", "Difracción", "Dispersión"],
+            correct: 3,
+            hint: "Los pulsos se 'dispersan' en el tiempo."
+        },
+        {
+            q: "Principal diferencia geométrica entre fibra Monomodo y Multimodo:",
+            options: ["Monomodo no tiene revestimiento", "Núcleo mucho menor en Monomodo", "Revestimiento mayor en Monomodo", "Multimodo solo usa luz azul"],
+            correct: 1,
+            hint: "El núcleo de la monomodo es de aprox 9 micras."
+        },
+        {
+            q: "Se mide en dB/km y representa la pérdida de potencia óptica:",
+            options: ["Modulación", "Reflexión", "Atenuación", "Amplificación"],
+            correct: 2,
+            hint: "Es la disminución de la intensidad."
+        },
+        {
+            q: "¿Qué define la naturaleza ondulatoria de la luz?",
+            options: ["Es una onda electromagnética", "Es una partícula con masa", "Es una onda de sonido", "Velocidad infinita"],
+            correct: 0,
+            hint: "Espectro electromagnético."
+        },
+        {
+            q: "El ángulo a partir del cual la luz se refleja totalmente se llama Ángulo _______.",
+            options: ["Recto", "Obtuso", "Crítico", "Agudo"],
+            correct: 2,
+            hint: "Es el límite crítico."
+        },
+        {
+            q: "En la fórmula $n = c/v$, ¿qué es $v$?",
+            options: ["Voltaje", "Velocidad de la luz en el medio", "Volumen", "Frecuencia"],
+            correct: 1,
+            hint: "Si c es velocidad, v también debe serlo."
+        },
+        {
+            q: "Los caminos permitidos que sigue la luz dentro de la fibra se llaman:",
+            options: ["Nodos", "Fases", "Canales", "Modos"],
+            correct: 3,
+            hint: "De ahí vienen los nombres Mono-modo y Multi-modo."
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let canAnswer = false;
+
+    function startGame() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('game-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('q-counter').innerText = `Pregunta ${currentQ + 1}/${questions.length}`;
+        document.getElementById('progress').style.width = `${((currentQ) / questions.length) * 100}%`;
+        
+        const qText = document.getElementById('question');
+        qText.innerHTML = q.q;
+        
+        const optsDiv = document.getElementById('options');
+        optsDiv.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerHTML = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optsDiv.appendChild(btn);
+        });
+
+        // Reset UI
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+        canAnswer = true;
+
+        // Renderizar MathJax
+        MathJax.typesetPromise();
+    }
+
+    function checkAnswer(selectedIdx, btnElement) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const q = questions[currentQ];
+        const correctIdx = q.correct;
+        const feedbackBox = document.getElementById('feedback');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        
+        // Marcar opciones
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns[correctIdx].classList.add('correct');
+
+        if (selectedIdx === correctIdx) {
+            score += 10;
+            document.getElementById('score-display').innerText = `Score: ${score}`;
+            feedbackBox.className = 'feedback-box correct';
+            feedbackTitle.innerText = "¡CORRECTO!";
+            feedbackText.innerText = "Excelente, concepto dominado.";
+            // Efecto sonido (Visual)
+            btnElement.style.transform = "scale(1.05)";
+        } else {
+            btnElement.classList.add('wrong');
+            feedbackBox.className = 'feedback-box wrong';
+            feedbackTitle.innerText = "INCORRECTO";
+            feedbackText.innerText = q.hint;
+        }
+
+        feedbackBox.style.display = 'block';
+        document.getElementById('btn-next').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < questions.length) {
+            loadQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('end-screen').classList.add('active');
+        
+        // Animación Score
+        const scoreEl = document.getElementById('final-score');
+        let s = 0;
+        const interval = setInterval(() => {
+            s++;
+            scoreEl.innerText = s;
+            if (s >= score) clearInterval(interval);
+        }, 20);
+
+        // Mensaje
+        const msg = document.getElementById('final-msg');
+        if (score === 100) msg.innerText = "¡RANGO: MAESTRO ÓPTICO! 🏆";
+        else if (score >= 80) msg.innerText = "¡RANGO: INGENIERO SENIOR! 👷‍♂️";
+        else if (score >= 60) msg.innerText = "¡RANGO: TÉCNICO DE CAMPO! 🔧";
+        else msg.innerText = "NECESITAS REPASAR LA TEORÍA 📚";
+    }
+</script>
+
+</body>
+</html>
